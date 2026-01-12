@@ -1,55 +1,49 @@
 package com.example.kanjientrega1.activities;
 
-import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import com.example.kanjientrega1.R;
-import com.example.kanjientrega1.database.CaracterDAO;
-
-import java.util.ArrayList;
-import java.util.List;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.kanjientrega1.database.CaracterDAO;
 import com.example.kanjientrega1.R;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
     private TextView tvRevisionesPendientes;
-    private Button btnRevisiones, btnListado, btnAnadir, btnRefrescar;
-
+    private Button btnRefrescar, btnRevisiones, btnListado, btnAnadir, btnLogout;
     private CaracterDAO caracterDAO;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        mAuth = FirebaseAuth.getInstance();
         inicializarVistas();
         inicializarDAO();
         configurarEventos();
+        actualizarUIUsuario();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         actualizarContadorRevisiones();
+        actualizarUIUsuario();
     }
 
     private void inicializarVistas() {
         tvRevisionesPendientes = findViewById(R.id.tvRevisionesPendientes);
+        btnRefrescar = findViewById(R.id.btnRefrescar);
         btnRevisiones = findViewById(R.id.btnRevisiones);
         btnListado = findViewById(R.id.btnListado);
         btnAnadir = findViewById(R.id.btnAnadir);
-        btnRefrescar = findViewById(R.id.btnRefrescar); // Nueva línea
+        btnLogout = findViewById(R.id.btnLogout);
     }
 
     private void inicializarDAO() {
@@ -58,6 +52,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void configurarEventos() {
+        btnRefrescar.setOnClickListener(v -> {
+            actualizarContadorRevisiones();
+            mostrarMensaje("Contador actualizado");
+        });
+
         btnRevisiones.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, RevisionActivity.class);
             startActivity(intent);
@@ -73,9 +72,8 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        btnRefrescar.setOnClickListener(v -> {
-            actualizarContadorRevisiones();
-            mostrarMensaje("Contador actualizado");
+        btnLogout.setOnClickListener(v -> {
+            logoutUsuario();
         });
     }
 
@@ -86,31 +84,49 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void actualizarUIUsuario() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser != null) {
+            // Usuario logueado
+            String email = currentUser.getEmail();
+            boolean emailVerificado = currentUser.isEmailVerified();
+
+            // Mostrar botón logout
+            btnLogout.setVisibility(Button.VISIBLE);
+
+            // Opcional: mostrar info del usuario
+            if (emailVerificado) {
+                // Toast.makeText(this, "Bienvenido, " + email, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Por favor, verifica tu email: " + email,
+                        Toast.LENGTH_LONG).show();
+            }
+        } else {
+            // Usuario no logueado (modo offline)
+            btnLogout.setVisibility(Button.GONE);
+        }
+    }
+
+    private void logoutUsuario() {
+        FirebaseAuth.getInstance().signOut();
+        Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show();
+
+        // Volver al login
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        startActivity(intent);
+        finish(); // Evitar volver a Main con back button
+    }
+
+    private void mostrarMensaje(String mensaje) {
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         if (caracterDAO != null) {
             caracterDAO.close();
         }
-    }
-
-    public List<String> filtrarCaracteresNuevos(List<String> caracteresExtraidos) {
-        List<String> caracteresNuevos = new ArrayList<>();
-        CaracterDAO dao = new CaracterDAO(this);
-        dao.open();
-
-        for (String caracter : caracteresExtraidos) {
-            if (!dao.existeCaracter(caracter)) {
-                caracteresNuevos.add(caracter);
-            }
-        }
-
-        dao.close();
-        return caracteresNuevos;
-    }
-
-
-    private void mostrarMensaje(String mensaje) {
-        android.widget.Toast.makeText(this, mensaje, android.widget.Toast.LENGTH_SHORT).show();
     }
 }

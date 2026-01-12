@@ -2,7 +2,6 @@ package com.example.kanjientrega1.activities;
 
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,18 +11,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.kanjientrega1.database.CaracterDAO;
 import com.example.kanjientrega1.models.Caracter;
 import com.example.kanjientrega1.R;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import com.example.kanjientrega1.services.FirebaseSyncService;
+import com.google.firebase.auth.FirebaseAuth;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class AnadirActivity extends AppCompatActivity {
 
@@ -32,14 +26,18 @@ public class AnadirActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private TextView tvResultado;
     private CaracterDAO caracterDAO;
+    private FirebaseSyncService firebaseSyncService;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_anadir);
 
+        mAuth = FirebaseAuth.getInstance();
         inicializarVistas();
         inicializarDAO();
+        inicializarServicios();
         configurarEventos();
     }
 
@@ -56,6 +54,10 @@ public class AnadirActivity extends AppCompatActivity {
         caracterDAO.open();
     }
 
+    private void inicializarServicios() {
+        firebaseSyncService = new FirebaseSyncService();
+    }
+
     private void configurarEventos() {
         btnExtraerCaracteres.setOnClickListener(v -> extraerYProcesarCaracteres());
         btnVolver.setOnClickListener(v -> finish());
@@ -65,30 +67,29 @@ public class AnadirActivity extends AppCompatActivity {
         String texto = etTextoEntrada.getText().toString().trim();
 
         if (texto.isEmpty()) {
-            mostrarResultado("Introduce el texto para extraer sus caracteres");
+            mostrarResultado("Por favor, introduce algún texto.");
             return;
         }
 
+        // Extraer caracteres chinos/kanji del texto
         List<String> caracteresExtraidos = extraerCaracteresChinos(texto);
 
         if (caracteresExtraidos.isEmpty()) {
-            mostrarResultado("No se encontraron caracteres chinos");
+            mostrarResultado("No se encontraron caracteres chinos/kanji en el texto.");
             return;
         }
 
+        // Filtrar caracteres que ya existen en la BD
         List<String> caracteresNuevos = filtrarCaracteresNuevos(caracteresExtraidos);
 
         if (caracteresNuevos.isEmpty()) {
-            mostrarResultado("Todos los caracteres ya están extraídos en la lista interna\n" +
+            mostrarResultado("Todos los caracteres ya están en tu lista de estudio.\n" +
                     "Caracteres encontrados: " + caracteresExtraidos.size());
             return;
         }
 
-        // Descargar datos de la API para caracteres nuevos
-        mostrarResultado("Encontrados " + caracteresExtraidos.size() + " caracteres.\n" +
-                "Nuevos: " + caracteresNuevos.size() + "\nDescargando datos...");
-
-        new DescargarDatosCaracteresTask().execute(caracteresNuevos);
+        // Verificar qué caracteres existen en Firebase
+        verificarCaracteresEnFirebase(caracteresNuevos);
     }
 
     private List<String> extraerCaracteresChinos(String texto) {
@@ -104,9 +105,10 @@ public class AnadirActivity extends AppCompatActivity {
     }
 
     private boolean esCaracterChino(char c) {
-        return (c >= '\u4E00' && c <= '\u9FFF') ||
-                (c >= '\u3400' && c <= '\u4DBF') ||
-                (c >= '\uF900' && c <= '\uFAFF');
+        // Rangos Unicode para caracteres CJK
+        return (c >= '\u4E00' && c <= '\u9FFF') ||    // CJK Unified Ideographs
+                (c >= '\u3400' && c <= '\u4DBF') ||    // CJK Extension A
+                (c >= '\uF900' && c <= '\uFAFF');      // CJK Compatibility Ideographs
     }
 
     private List<String> filtrarCaracteresNuevos(List<String> caracteresExtraidos) {
@@ -121,32 +123,100 @@ public class AnadirActivity extends AppCompatActivity {
         return caracteresNuevos;
     }
 
+    private void verificarCaracteresEnFirebase(List<String> caracteresNuevos) {
+        mostrarResultado("Verificando " + caracteresNuevos.size() +
+                " caracteres en la base de datos...");
+
+        List<String> caracteresDisponibles = new ArrayList<>();
+        List<String> caracteresNoDisponibles = new ArrayList<>();
+
+        AtomicInteger totalVerificados = new AtomicInteger(0);
+
+        for (String kanji : caracteresNuevos) {
+            firebaseSyncService.checkCharacterExists(kanji, exists -> {
+                totalVerificados.incrementAndGet(); // ++ thread-safe
+
+                if (exists) {
+                    caracteresDisponibles.add(kanji);
+                } else {
+                    caracteresNoDisponibles.add(kanji);
+                }
+
+                // Cuando todos están verificados
+                if (totalVerificados.get() == caracteresNuevos.size()) {
+                    runOnUiThread(() -> {
+                        if (caracteresDisponibles.isEmpty()) {
+                            mostrarResultado("Ninguno de los caracteres está disponible " +
+                                    "en nuestra base de datos.\n" +
+                                    "Caracteres no encontrados: " +
+                                    String.join(" ", caracteresNoDisponibles));
+                        } else {
+                            String mensaje = "Resultados:\n" +
+                                    "✓ Disponibles: " + caracteresDisponibles.size() +
+                                    " (" + String.join(" ", caracteresDisponibles) + ")\n";
+
+                            if (!caracteresNoDisponibles.isEmpty()) {
+                                mensaje += "✗ No disponibles: " + caracteresNoDisponibles.size() +
+                                        " (" + String.join(" ", caracteresNoDisponibles) + ")";
+                            }
+
+                            mostrarResultado(mensaje);
+
+                            // Descargar caracteres disponibles
+                            if (!caracteresDisponibles.isEmpty()) {
+                                new DescargarCaracteresTask().execute(
+                                        caracteresDisponibles.toArray(new String[0])
+                                );
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    }
+
     private void mostrarResultado(String mensaje) {
         tvResultado.setText(mensaje);
         tvResultado.setVisibility(View.VISIBLE);
     }
 
-    private class DescargarDatosCaracteresTask extends AsyncTask<List<String>, Void, String> {
+    private class DescargarCaracteresTask extends AsyncTask<String, String, String> {
+        private int exitosos = 0;
+        private int fallidos = 0;
+        private List<String> caracteresFallidos = new ArrayList<>();
 
         @Override
         protected void onPreExecute() {
             progressBar.setVisibility(View.VISIBLE);
             btnExtraerCaracteres.setEnabled(false);
+            mostrarResultado("Descargando datos...");
         }
 
         @Override
-        protected String doInBackground(List<String>... params) {
-            List<String> caracteresNuevos = params[0];
-            int exitosos = 0;
-            int fallidos = 0;
+        protected String doInBackground(String... kanjis) {
+            for (String kanji : kanjis) {
+                publishProgress("Procesando: " + kanji);
 
-            for (String caracter : caracteresNuevos) {
-                if (descargarYGuardarCaracter(caracter)) {
-                    exitosos++;
-                } else {
-                    fallidos++;
-                }
+                firebaseSyncService.downloadCharacter(kanji, (caracter, error) -> {
+                    if (caracter != null) {
+                        // Guardar en base de datos local
+                        long resultado = caracterDAO.insertarCaracter(caracter);
+                        if (resultado != -1) {
+                            exitosos++;
+                            publishProgress("✓ " + kanji + " añadido");
+                        } else {
+                            fallidos++;
+                            caracteresFallidos.add(kanji + " (error BD)");
+                            publishProgress("✗ " + kanji + " error BD");
+                        }
+                    } else {
+                        fallidos++;
+                        caracteresFallidos.add(kanji + " (" + error + ")");
+                        publishProgress("✗ " + kanji + " error: " + error);
+                    }
+                });
 
+                // Pequeña pausa entre descargas
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
@@ -154,163 +224,39 @@ public class AnadirActivity extends AppCompatActivity {
                 }
             }
 
-            return "Descarga completada:\n" +
-                    "✓ " + exitosos + " caracteres añadidos\n" +
-                    "✗ " + fallidos + " caracteres fallidos";
+            return null;
         }
 
         @Override
-        protected void onPostExecute(String resultado) {
+        protected void onProgressUpdate(String... values) {
+            if (values.length > 0) {
+                tvResultado.setText(values[0]);
+            }
+        }
+
+        @Override
+        protected void onPostExecute(String s) {
             progressBar.setVisibility(View.GONE);
             btnExtraerCaracteres.setEnabled(true);
-            mostrarResultado(resultado);
 
-            etTextoEntrada.setText("");
-        }
-    }
+            StringBuilder resultado = new StringBuilder();
+            resultado.append("Descarga completada:\n");
+            resultado.append("✓ ").append(exitosos).append(" caracteres añadidos\n");
 
-    private boolean descargarYGuardarCaracter(String caracterUtf) {
-        String svgLocalPath = null;
-        try {
-            URL url = new URL("https://kanjialive-api.p.rapidapi.com/api/public/kanji/" +
-                    java.net.URLEncoder.encode(caracterUtf, "UTF-8"));
-
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("x-rapidapi-key", "a38c64eccamsh66c275b751429d4p13c4f8jsn66f052ee31a4");
-            connection.setRequestProperty("x-rapidapi-host", "kanjialive-api.p.rapidapi.com");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
-
-            int responseCode = connection.getResponseCode();
-            if (responseCode == 200) {
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream()));
-
-                StringBuilder response = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    response.append(line);
-                }
-                reader.close();
-
-                JSONObject jsonObject = new JSONObject(response.toString());
-                String svgUrl = obtenerUrlSvgDesdeJson(jsonObject);
-
-                if (svgUrl != null) {
-                    svgLocalPath = descargarYGuardarSvg(svgUrl, caracterUtf);
-                }
-
-                return parsearYGuardarCaracter(response.toString(), caracterUtf, svgLocalPath);
-
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
-    }
-
-    private String obtenerUrlSvgDesdeJson(JSONObject jsonObject) {
-        try {
-            if (jsonObject.has("kanji")) {
-                JSONObject kanjiObject = jsonObject.getJSONObject("kanji");
-                if (kanjiObject.has("strokes")) {
-                    JSONObject strokesObject = kanjiObject.getJSONObject("strokes");
-                    if (strokesObject.has("images")) {
-                        JSONArray imagesObject = strokesObject.getJSONArray("images");
-
-
-                        String svgUrl = imagesObject.getString(imagesObject.length()-1);
-
-                        return svgUrl;
-                    }
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    private String descargarYGuardarSvg(String svgUrl, String caracterUtf) {
-        try {
-            URL url = new URL(svgUrl);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
-
-            int responseCode = connection.getResponseCode();
-            if (responseCode == 200) {
-
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream()));
-
-                StringBuilder svgContent = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    svgContent.append(line).append("\n");
-                }
-                reader.close();
-
-                String fileName = "kanji_" + caracterUtf + ".svg";
-                java.io.FileOutputStream outputStream = openFileOutput(fileName, MODE_PRIVATE);
-                outputStream.write(svgContent.toString().getBytes());
-                outputStream.close();
-
-                return fileName;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    private boolean parsearYGuardarCaracter(String jsonResponse, String caracterUtf, String svgLocalPath) {
-        try {
-            JSONObject jsonObject = new JSONObject(jsonResponse);
-
-            Caracter caracter = new Caracter();
-            caracter.setUtf(caracterUtf);
-
-            if (jsonObject.has("meaning")) {
-                caracter.setSignificado(jsonObject.getString("meaning"));
-            }
-
-            if (jsonObject.has("kunyomi")) {
-                caracter.setKunyomi(jsonObject.getString("kunyomi"));
-            }
-
-            if (jsonObject.has("onyomi")) {
-                caracter.setOnyomi(jsonObject.getString("onyomi"));
-            }
-
-            if (jsonObject.has("kanji")) {
-                JSONObject kanjiObject = jsonObject.getJSONObject("kanji");
-                if (kanjiObject.has("strokes")) {
-                    JSONObject strokesObject = kanjiObject.getJSONObject("strokes");
-                    if (strokesObject.has("images")) {
-                        JSONArray imagesObject = strokesObject.getJSONArray("images");
-                        String svgUrl = imagesObject.getString(imagesObject.length()-1);
-                        caracter.setApiSvg(svgUrl);
-                    }
+            if (fallidos > 0) {
+                resultado.append("✗ ").append(fallidos).append(" caracteres fallidos:\n");
+                for (String fallo : caracteresFallidos) {
+                    resultado.append("  - ").append(fallo).append("\n");
                 }
             }
 
-            caracter.setLocalSvg(svgLocalPath);
+            if (exitosos > 0) {
+                resultado.append("\n¡Caracteres añadidos exitosamente!");
+                // Limpiar el campo de texto después de éxito
+                etTextoEntrada.setText("");
+            }
 
-            caracter.setEstado(Caracter.ESTADO_POR_APRENDER);
-            caracter.setRachaAciertos(0);
-            caracter.setSiguienteRevision(System.currentTimeMillis());
-
-            long resultado = caracterDAO.insertarCaracter(caracter);
-            return resultado != -1;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            mostrarResultado(resultado.toString());
         }
     }
 

@@ -6,14 +6,25 @@
     android:padding="16dp"
     android:gravity="center">
 
+    <!-- Contador de revisiones pendientes -->
     <TextView
         android:id="@+id/tvRevisionesPendientes"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Tienes 0 revisiones pendientes"
         android:textSize="18sp"
-        android:layout_marginBottom="32dp" />
+        android:layout_marginBottom="16dp" />
 
+    <!-- Botón Refrescar -->
+    <Button
+        android:id="@+id/btnRefrescar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🔄 Actualizar"
+        android:layout_gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Botón Revisiones -->
     <Button
         android:id="@+id/btnRevisiones"
         android:layout_width="match_parent"
@@ -22,6 +33,7 @@
         android:textSize="20sp"
         android:layout_marginBottom="16dp" />
 
+    <!-- Botón Listado -->
     <Button
         android:id="@+id/btnListado"
         android:layout_width="match_parent"
@@ -30,20 +42,23 @@
         android:textSize="20sp"
         android:layout_marginBottom="16dp" />
 
+    <!-- Botón Añadir -->
     <Button
         android:id="@+id/btnAnadir"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Añadir Caracteres"
-        android:textSize="20sp" />
+        android:textSize="20sp"
+        android:layout_marginBottom="16dp" />
 
+    <!-- Botón Logout (solo si usuario está logueado) -->
     <Button
-        android:id="@+id/btnRefrescar"
+        android:id="@+id/btnLogout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Actualizar"
-        android:layout_gravity="center"
-        android:layout_marginTop="100dp"
-        android:layout_marginBottom="16dp" />
+        android:text="Cerrar Sesión"
+        android:textSize="16sp"
+        android:visibility="gone"
+        android:layout_marginTop="32dp" />
 
 </LinearLayout>
