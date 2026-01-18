@@ -68,4 +68,7 @@ dependencies {
     // Para cargar imágenes desde URL (opcional, para pruebas)
     implementation("com.github.bumptech.glide:glide:4.15.1")
     annotationProcessor("com.github.bumptech.glide:compiler:4.15.1")
+
+    // Para SVG con Glide (opcional)
+    implementation("com.caverock:androidsvg:1.4")
 }

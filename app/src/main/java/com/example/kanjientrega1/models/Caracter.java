@@ -1,5 +1,7 @@
 package com.example.kanjientrega1.models;
 
+import java.util.List;
+
 public class Caracter {
     private int id;
     private String utf;
@@ -13,6 +15,8 @@ public class Caracter {
     private int rachaAciertos;
     private long fechaCreacion;
     private long ultimaRevision;
+
+    private List<String> strokeImages;
 
 
     public static final int ESTADO_POR_APRENDER = 0;
@@ -57,4 +61,23 @@ public class Caracter {
 
     public long getUltimaRevision() { return ultimaRevision; }
     public void setUltimaRevision(long ultimaRevision) { this.ultimaRevision = ultimaRevision; }
+
+    public List<String> getStrokeImages() {
+        return strokeImages;
+    }
+
+    public void setStrokeImages(List<String> strokeImages) {
+        this.strokeImages = strokeImages;
+    }
+
+    public boolean hasMultipleStrokes() {
+        return strokeImages != null && strokeImages.size() > 1;
+    }
+
+    public String getLastStrokeImage() {
+        if (strokeImages != null && !strokeImages.isEmpty()) {
+            return strokeImages.get(strokeImages.size() - 1);
+        }
+        return null;
+    }
 }

@@ -118,4 +118,27 @@ public class FirebaseCharacter {
     public List<String> getStrokeImages() {
         return strokes != null ? strokes.getImages() : null;
     }
+
+    // En FirebaseCharacter.java, agrega:
+    public String getLastStrokeImage() {
+        if (hasStrokes() && getStrokeImages() != null && !getStrokeImages().isEmpty()) {
+            return getStrokeImages().get(getStrokeImages().size() - 1);
+        }
+        return null;
+    }
+
+    public String getFirstStrokeImage() {
+        if (hasStrokes() && getStrokeImages() != null && !getStrokeImages().isEmpty()) {
+            return getStrokeImages().get(0);
+        }
+        return null;
+    }
+
+    public String getStrokeImageAt(int index) {
+        if (hasStrokes() && getStrokeImages() != null &&
+                index >= 0 && index < getStrokeImages().size()) {
+            return getStrokeImages().get(index);
+        }
+        return null;
+    }
 }

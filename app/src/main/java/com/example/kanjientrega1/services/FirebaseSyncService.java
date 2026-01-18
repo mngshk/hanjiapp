@@ -7,6 +7,8 @@ import com.example.kanjientrega1.models.FirebaseCharacter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.ArrayList;
 import java.util.Date;
 
 public class FirebaseSyncService {
@@ -88,16 +90,11 @@ public class FirebaseSyncService {
             caracter.setOnyomi(fbCharacter.getReadings().getOnyomi());
         }
 
-        // Guardar URL del PRIMER SVG para compatibilidad
-        if (fbCharacter.hasStrokes() && fbCharacter.getStrokeImages() != null &&
-                !fbCharacter.getStrokeImages().isEmpty()) {
-            // Usar la última imagen (todos los trazos completos)
-            String lastImageUrl = fbCharacter.getStrokeImages().get(
-                    fbCharacter.getStrokeImages().size() - 1);
-            caracter.setApiSvg(lastImageUrl);
-
-            // Guardar TODAS las URLs para el slider futuro
-            // (Puedes agregar un campo nuevo en Caracter si quieres)
+        // Guardar TODAS las imágenes para el slider
+        if (fbCharacter.hasStrokes() && fbCharacter.getStrokeImages() != null) {
+            caracter.setStrokeImages(new ArrayList<>(fbCharacter.getStrokeImages()));
+            // Para compatibilidad con código viejo, también guardar la última
+            caracter.setApiSvg(fbCharacter.getLastStrokeImage());
         }
 
         // Estado inicial para revisión
@@ -106,8 +103,7 @@ public class FirebaseSyncService {
         caracter.setSiguienteRevision(System.currentTimeMillis());
         caracter.setFechaCreacion(System.currentTimeMillis());
 
-        // Marcar como de Firebase
-        caracter.setLocalSvg("firebase_source"); // Marcador especial
+        caracter.setLocalSvg("firebase_source");
 
         return caracter;
     }

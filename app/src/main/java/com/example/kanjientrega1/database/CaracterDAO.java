@@ -10,6 +10,10 @@ import com.example.kanjientrega1.models.Caracter;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import java.util.ArrayList;
+
 public class CaracterDAO {
     private DatabaseHelper dbHelper;
     private SQLiteDatabase database;
@@ -34,6 +38,10 @@ public class CaracterDAO {
         values.put(DatabaseHelper.COLUMN_ONYOMI, caracter.getOnyomi());
         values.put(DatabaseHelper.COLUMN_API_SVG, caracter.getApiSvg());
         values.put(DatabaseHelper.COLUMN_LOCAL_SVG, caracter.getLocalSvg());
+        if (caracter.getStrokeImages() != null && !caracter.getStrokeImages().isEmpty()) {
+            values.put(DatabaseHelper.COLUMN_STROKE_IMAGES,
+                    convertirListaAJson(caracter.getStrokeImages()));
+        }
         values.put(DatabaseHelper.COLUMN_ESTADO, caracter.getEstado());
         values.put(DatabaseHelper.COLUMN_SIGUIENTE_REVISION, caracter.getSiguienteRevision());
         values.put(DatabaseHelper.COLUMN_RACHA_ACIERTOS, caracter.getRachaAciertos());
@@ -139,6 +147,11 @@ public class CaracterDAO {
         caracter.setOnyomi(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ONYOMI)));
         caracter.setApiSvg(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_API_SVG)));
         caracter.setLocalSvg(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_LOCAL_SVG)));
+        String strokeImagesJson = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_STROKE_IMAGES));
+        if (strokeImagesJson != null && !strokeImagesJson.isEmpty()) {
+            List<String> images = convertirJsonALista(strokeImagesJson);
+            caracter.setStrokeImages(images);
+        }
         caracter.setEstado(cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ESTADO)));
         caracter.setSiguienteRevision(cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_SIGUIENTE_REVISION)));
         caracter.setRachaAciertos(cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RACHA_ACIERTOS)));
@@ -256,6 +269,32 @@ public class CaracterDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private String convertirListaAJson(List<String> lista) {
+        try {
+            JSONArray jsonArray = new JSONArray();
+            for (String item : lista) {
+                jsonArray.put(item);
+            }
+            return jsonArray.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "[]";
+        }
+    }
+
+    private List<String> convertirJsonALista(String jsonString) {
+        List<String> lista = new ArrayList<>();
+        try {
+            JSONArray jsonArray = new JSONArray(jsonString);
+            for (int i = 0; i < jsonArray.length(); i++) {
+                lista.add(jsonArray.getString(i));
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        return lista;
     }
 
 }
