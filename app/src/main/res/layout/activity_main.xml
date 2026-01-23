@@ -24,6 +24,32 @@
         android:layout_gravity="center"
         android:layout_marginBottom="16dp" />
 
+    <!-- Agrega esto después del botón "Refrescar" -->
+    <Button
+        android:id="@+id/btnSync"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="☁️ Sincronizar"
+        android:layout_gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <!-- ProgressBar para sync -->
+    <ProgressBar
+        android:id="@+id/progressBarSync"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Estado de última sync -->
+    <TextView
+        android:id="@+id/tvSyncStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Última sync: Nunca"
+        android:textSize="12sp"
+        android:layout_marginBottom="16dp" />
+
     <!-- Botón Revisiones -->
     <Button
         android:id="@+id/btnRevisiones"

@@ -9,7 +9,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.kanjientrega1.database.CaracterDAO;
-import com.example.kanjientrega1.models.Caracter;
 import com.example.kanjientrega1.R;
 import com.example.kanjientrega1.services.FirebaseSyncService;
 import com.google.firebase.auth.FirebaseAuth;
@@ -197,7 +196,7 @@ public class AnadirActivity extends AppCompatActivity {
             for (String kanji : kanjis) {
                 publishProgress("Procesando: " + kanji);
 
-                firebaseSyncService.downloadCharacter(kanji, (caracter, error) -> {
+                firebaseSyncService.downloadCharacterSync(kanji, (caracter, error) -> {
                     if (caracter != null) {
                         // Guardar en base de datos local
                         long resultado = caracterDAO.insertarCaracter(caracter);
@@ -252,6 +251,7 @@ public class AnadirActivity extends AppCompatActivity {
 
             if (exitosos > 0) {
                 resultado.append("\n¡Caracteres añadidos exitosamente!");
+                resultado.append("Ve a la pantalla principal para sincronizar los cambios.");
                 // Limpiar el campo de texto después de éxito
                 etTextoEntrada.setText("");
             }

@@ -1,15 +1,15 @@
 package com.example.kanjientrega1.services;
 
 import android.util.Log;
-import com.example.kanjientrega1.database.CaracterDAO;
+
 import com.example.kanjientrega1.models.Caracter;
 import com.example.kanjientrega1.models.FirebaseCharacter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.android.gms.tasks.Tasks;
 
 import java.util.ArrayList;
-import java.util.Date;
 
 public class FirebaseSyncService {
     private static final String TAG = "FirebaseSync";
@@ -27,7 +27,7 @@ public class FirebaseSyncService {
     /**
      * Descarga un carácter de Firebase y lo guarda localmente
      */
-    public void downloadCharacter(String kanjiUtf, OnDownloadCompleteListener listener) {
+    public void downloadCharacterSync(String kanjiUtf, OnDownloadCompleteListener listener) {
         Log.d(TAG, "Intentando descargar: " + kanjiUtf);
 
         db.collection(COLLECTION_CHARACTERS)
@@ -116,5 +116,24 @@ public class FirebaseSyncService {
 
     public interface OnExistsCheckedListener {
         void onExistsChecked(boolean exists);
+    }
+
+    // En FirebaseSyncService.java, agregar:
+    public Caracter downloadCharacterSync(String kanjiUtf) {
+        try {
+            DocumentSnapshot document = Tasks.await(
+                    db.collection(COLLECTION_CHARACTERS)
+                            .document(kanjiUtf)
+                            .get()
+            );
+
+            if (document.exists()) {
+                FirebaseCharacter fbCharacter = document.toObject(FirebaseCharacter.class);
+                return convertToLocalCaracter(fbCharacter);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error sincrónico descargando " + kanjiUtf, e);
+        }
+        return null;
     }
 }

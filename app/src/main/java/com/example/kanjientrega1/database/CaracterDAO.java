@@ -297,4 +297,26 @@ public class CaracterDAO {
         return lista;
     }
 
+    // En CaracterDAO.java, agregar método:
+    public void actualizarCaracterCompleto(int caracterId, boolean acierto, int nuevaRacha, long siguienteRevision) {
+        ContentValues values = new ContentValues();
+        values.put(DatabaseHelper.COLUMN_ESTADO, acierto ? Caracter.ESTADO_ACIERTO : Caracter.ESTADO_FALLO);
+        values.put(DatabaseHelper.COLUMN_RACHA_ACIERTOS, nuevaRacha);
+        values.put(DatabaseHelper.COLUMN_SIGUIENTE_REVISION, siguienteRevision);
+        values.put(DatabaseHelper.COLUMN_ULTIMA_REVISION, System.currentTimeMillis());
+
+        database.update(DatabaseHelper.TABLE_CARACTERES, values,
+                DatabaseHelper.COLUMN_ID + " = ?",
+                new String[]{String.valueOf(caracterId)});
+    }
+
+    public void limpiarTodosCaracteres() {
+        try {
+            database.delete(DatabaseHelper.TABLE_CARACTERES, null, null);
+            Log.d("CaracterDAO", "Todos los caracteres eliminados");
+        } catch (Exception e) {
+            Log.e("CaracterDAO", "Error limpiando caracteres", e);
+        }
+    }
+
 }
