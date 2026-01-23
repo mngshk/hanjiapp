@@ -223,7 +223,7 @@ public class SyncManager {
         // 1. Descargar caracteres que faltan localmente
         for (String characterId : syncResult.getCaracteresParaDescargar()) {
             try {
-                // Verificar si es placeholder en characters_metadata
+                // Verificar si existe en characters_metadata
                 DocumentSnapshot metadataDoc = Tasks.await(
                         db.collection(COLLECTION_CHARACTERS_METADATA)
                                 .document(characterId)
@@ -232,16 +232,22 @@ public class SyncManager {
 
                 Caracter caracter;
 
-                if (metadataDoc.exists() &&
-                        metadataDoc.contains("placeholder") &&
-                        Boolean.TRUE.equals(metadataDoc.getBoolean("placeholder"))) {
-                    // Es placeholder → crear placeholder local
+                if (!metadataDoc.exists()) {
+                    // No existe ningún documento → crear placeholder
                     caracter = crearCaracterPlaceholder(characterId);
+                    Log.d(TAG, "Creando placeholder para carácter no existente: " + characterId);
+
+                } else if (metadataDoc.contains("placeholder") &&
+                        Boolean.TRUE.equals(metadataDoc.getBoolean("placeholder"))) {
+                    // Existe pero es placeholder → crear placeholder local
+                    caracter = crearCaracterPlaceholder(characterId);
+                    Log.d(TAG, "Usando placeholder para: " + characterId);
+
                 } else {
-                    // No es placeholder → intentar descargar datos reales
-                    caracter = firebaseSyncService.downloadCharacterSync(characterId);
+                    // Existe con datos reales → descargar
+                    caracter = descargarCaracterDeFirebase(characterId);
                     if (caracter == null) {
-                        // Si no se puede descargar, crear placeholder
+                        // Fallback a placeholder si hay error
                         caracter = crearCaracterPlaceholder(characterId);
                     }
                 }
@@ -256,10 +262,18 @@ public class SyncManager {
                 long resultado = caracterDAO.insertarCaracter(caracter);
                 if (resultado != -1) {
                     syncResult.incrementarDescargados();
+                    Log.d(TAG, "Carácter añadido localmente: " + characterId);
                 }
 
             } catch (Exception e) {
                 Log.e(TAG, "Error procesando carácter " + characterId, e);
+                // En caso de error, crear placeholder como fallback
+                try {
+                    Caracter placeholder = crearCaracterPlaceholder(characterId);
+                    caracterDAO.insertarCaracter(placeholder);
+                } catch (Exception e2) {
+                    Log.e(TAG, "Error creando placeholder de fallback", e2);
+                }
             }
         }
 
@@ -484,5 +498,65 @@ public class SyncManager {
                     ", actualizar=" + paraActualizarLocal.size() +
                     '}';
         }
+    }
+
+    // MÉTODO auxiliar para descargar carácter de Firebase
+    private Caracter descargarCaracterDeFirebase(String characterId) {
+        try {
+            DocumentSnapshot doc = Tasks.await(
+                    db.collection(COLLECTION_CHARACTERS_METADATA)
+                            .document(characterId)
+                            .get()
+            );
+
+            if (doc.exists()) {
+                // Convertir a FirebaseCharacter (necesitas este modelo)
+                // Por simplicidad, crear uno básico
+                Caracter caracter = new Caracter();
+                caracter.setUtf(characterId);
+
+                if (doc.contains("meaning") && doc.get("meaning") instanceof Map) {
+                    Map<String, Object> meaning = (Map<String, Object>) doc.get("meaning");
+                    if (meaning.containsKey("english")) {
+                        caracter.setSignificado(meaning.get("english").toString());
+                    }
+                }
+
+                if (doc.contains("readings") && doc.get("readings") instanceof Map) {
+                    Map<String, Object> readings = (Map<String, Object>) doc.get("readings");
+                    if (readings.containsKey("kunyomi")) {
+                        caracter.setKunyomi(readings.get("kunyomi").toString());
+                    }
+                    if (readings.containsKey("onyomi")) {
+                        caracter.setOnyomi(readings.get("onyomi").toString());
+                    }
+                }
+
+                // Manejar imágenes
+                if (doc.contains("strokes") && doc.get("strokes") instanceof Map) {
+                    Map<String, Object> strokes = (Map<String, Object>) doc.get("strokes");
+                    if (strokes.containsKey("images") && strokes.get("images") instanceof List) {
+                        List<String> images = (List<String>) strokes.get("images");
+                        if (!images.isEmpty()) {
+                            // Usar última imagen (carácter completo)
+                            caracter.setApiSvg(images.get(images.size() - 1));
+                        }
+                    }
+                }
+
+                // Datos básicos
+                caracter.setEstado(Caracter.ESTADO_POR_APRENDER);
+                caracter.setRachaAciertos(0);
+                caracter.setSiguienteRevision(System.currentTimeMillis());
+                caracter.setUltimaRevision(System.currentTimeMillis());
+                caracter.setFechaCreacion(System.currentTimeMillis());
+                caracter.setLocalSvg("firebase_source");
+
+                return caracter;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error descargando carácter " + characterId, e);
+        }
+        return null;
     }
 }

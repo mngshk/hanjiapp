@@ -219,22 +219,35 @@ public class RevisionActivity extends AppCompatActivity {
 
         webViewSvg.setVisibility(View.VISIBLE);
 
-        // Crear HTML simple para mostrar SVG
-        String html = String.format(
-                "<html><body style='margin:0;padding:0;'>" +
-                        "<div style='width:100%%;height:100%%;display:flex;align-items:center;justify-content:center;'>" +
-                        "<img src='%s' style='max-width:100%%;max-height:100%%;' />" +
-                        "</div></body></html>",
-                svgUrl
-        );
+        if (svgUrl.equals("placeholder")) {
+            // Mostrar ícono de la app como placeholder
+            webViewSvg.loadData(
+                    "<html><body style='margin:0;padding:0;background:#f0f0f0;display:flex;align-items:center;justify-content:center;'>" +
+                            "<div style='text-align:center;'><h3>" + caracterActual.getUtf() + "</h3>" +
+                            "<p>Datos no disponibles</p>" +
+                            "<p style='font-size:12px;color:#666;'>Usa las notas para añadir información</p>" +
+                            "</div></body></html>",
+                    "text/html",
+                    "UTF-8"
+            );
+        } else {
+            // Cargar SVG normal
+            String html = String.format(
+                    "<html><body style='margin:0;padding:0;'>" +
+                            "<div style='width:100%%;height:100%%;display:flex;align-items:center;justify-content:center;'>" +
+                            "<img src='%s' style='max-width:100%%;max-height:100%%;' />" +
+                            "</div></body></html>",
+                    svgUrl
+            );
 
-        webViewSvg.loadDataWithBaseURL(
-                null, // baseUrl
-                html, // html content
-                "text/html", // mime type
-                "UTF-8", // encoding
-                null // historyUrl
-        );
+            webViewSvg.loadDataWithBaseURL(
+                    null,
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null
+            );
+        }
     }
 
     // MÉTODO para configurar navegación de trazos
