@@ -2,6 +2,7 @@ package com.example.kanjientrega1.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -16,6 +17,7 @@ import com.google.firebase.auth.FirebaseUser;
 import java.text.SimpleDateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -31,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar progressBarSync;
     private TextView tvSyncStatus;
     private SyncManager syncManager;
+
+    private Button btnEliminados;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
         btnSync = findViewById(R.id.btnSync);
         progressBarSync = findViewById(R.id.progressBarSync);
         tvSyncStatus = findViewById(R.id.tvSyncStatus);
+        btnEliminados = findViewById(R.id.btnEliminados);
     }
 
     private void inicializarDAO() {
@@ -95,6 +100,12 @@ public class MainActivity extends AppCompatActivity {
             logoutUsuario();
         });
         btnSync.setOnClickListener(v -> iniciarSincronizacion());
+
+        btnEliminados.setOnClickListener(v -> {
+            syncManager.cargarEliminados();
+            Intent intent = new Intent(MainActivity.this, EliminadosActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void actualizarContadorRevisiones() {
@@ -122,9 +133,11 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Por favor, verifica tu email: " + email,
                         Toast.LENGTH_LONG).show();
             }
+            btnEliminados.setVisibility(View.VISIBLE);
         } else {
             // Usuario no logueado (modo offline)
             btnLogout.setVisibility(Button.GONE);
+            btnEliminados.setVisibility(View.GONE);
         }
     }
 
@@ -151,10 +164,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void iniciarSincronizacion() {
-        if (syncManager == null) {
+        syncManager = new SyncManager(this);
+        /*if (syncManager == null) {
             syncManager = new SyncManager(this);
         }else{
             syncManager.cargarEliminados();
+        }*/
+        List<String> ls = syncManager.getCaracteresEliminados();
+        for(String s : ls){
+            Log.d("MA is1", "caractere elim:"+s);
         }
 
         // Deshabilitar botones durante sync

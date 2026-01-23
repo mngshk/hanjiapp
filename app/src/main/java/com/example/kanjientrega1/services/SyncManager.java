@@ -445,6 +445,10 @@ public class SyncManager {
         handler.post(action);
     }
 
+    public List<String> getCaracteresEliminados() {
+        return new ArrayList<>(caracteresEliminadosLocal);
+    }
+
     // --- Interfaces y clases auxiliares ---
 
     public interface SyncCallback {

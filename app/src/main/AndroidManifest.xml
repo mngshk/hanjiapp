@@ -41,6 +41,9 @@
         <activity
             android:name=".activities.AnadirActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.EliminadosActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
