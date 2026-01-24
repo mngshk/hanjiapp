@@ -4,11 +4,10 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="12dp"
-    android:background="@android:color/white"
     android:layout_marginBottom="4dp"
+    android:background="@color/background"
     android:elevation="2dp">
 
-    <!-- Carácter eliminado -->
     <TextView
         android:id="@+id/tvCaracterEliminado"
         android:layout_width="0dp"
@@ -16,9 +15,9 @@
         android:layout_weight="1"
         android:text="日"
         android:textSize="24sp"
+        android:textColor="@color/secondary"
         android:textStyle="bold" />
 
-    <!-- Estado (opcional: cuándo fue eliminado) -->
     <TextView
         android:id="@+id/tvInfo"
         android:layout_width="0dp"
@@ -26,18 +25,17 @@
         android:layout_weight="2"
         android:text="Eliminado"
         android:textSize="14sp"
-        android:textColor="#666" />
+        android:textColor="@color/secondary" />
 
-    <!-- Botón restaurar -->
     <Button
         android:id="@+id/btnRestaurar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="↺ Restaurar"
         android:textColor="@android:color/white"
-        android:backgroundTint="#4CAF50"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
+        android:backgroundTint="@color/primary"
         android:layout_marginStart="8dp" />
 
 </LinearLayout>

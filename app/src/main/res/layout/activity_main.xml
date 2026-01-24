@@ -4,36 +4,82 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
+    android:background="@color/background"
     android:gravity="center">
 
-    <!-- Contador de revisiones pendientes -->
     <TextView
         android:id="@+id/tvRevisionesPendientes"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Tienes 0 revisiones pendientes"
         android:textSize="18sp"
+        android:textColor="@color/secondary"
         android:layout_marginBottom="16dp" />
 
-    <!-- Botón Refrescar -->
     <Button
         android:id="@+id/btnRefrescar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="🔄 Actualizar"
         android:layout_gravity="center"
+        android:backgroundTint="@color/primary"
         android:layout_marginBottom="16dp" />
 
-    <!-- Agrega esto después del botón "Refrescar" -->
+    <Button
+        android:id="@+id/btnRevisiones"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📚 Revisión"
+        android:textSize="20sp"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnListado"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Listado de Caracteres"
+        android:textSize="20sp"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnEliminados"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🗑️ Eliminados"
+        android:layout_gravity="center"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnAnadir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Añadir Caracteres"
+        android:textSize="20sp"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tvSyncStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Última sync: Nunca"
+        android:textColor="@color/secondary"
+        android:textSize="12sp"
+        android:layout_marginBottom="16dp" />
+
     <Button
         android:id="@+id/btnSync"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="☁️ Sincronizar"
         android:layout_gravity="center"
+        android:backgroundTint="@color/primary"
         android:layout_marginBottom="16dp" />
 
-    <!-- ProgressBar para sync -->
     <ProgressBar
         android:id="@+id/progressBarSync"
         android:layout_width="wrap_content"
@@ -41,53 +87,6 @@
         android:visibility="gone"
         android:layout_marginBottom="16dp" />
 
-    <!-- Estado de última sync -->
-    <TextView
-        android:id="@+id/tvSyncStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Última sync: Nunca"
-        android:textSize="12sp"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Botón Revisiones -->
-    <Button
-        android:id="@+id/btnRevisiones"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Revisión"
-        android:textSize="20sp"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Botón Listado -->
-    <Button
-        android:id="@+id/btnListado"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Listado de Caracteres"
-        android:textSize="20sp"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Agrega esto antes del botón Logout -->
-    <Button
-        android:id="@+id/btnEliminados"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🗑️ Eliminados"
-        android:layout_gravity="center"
-        android:layout_marginBottom="16dp"
-        android:visibility="gone" />
-
-    <!-- Botón Añadir -->
-    <Button
-        android:id="@+id/btnAnadir"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Añadir Caracteres"
-        android:textSize="20sp"
-        android:layout_marginBottom="16dp" />
-
-    <!-- Botón Logout (solo si usuario está logueado) -->
     <Button
         android:id="@+id/btnLogout"
         android:layout_width="wrap_content"
@@ -95,6 +94,7 @@
         android:text="Cerrar Sesión"
         android:textSize="16sp"
         android:visibility="gone"
+        android:backgroundTint="@color/primary"
         android:layout_marginTop="32dp" />
 
 </LinearLayout>

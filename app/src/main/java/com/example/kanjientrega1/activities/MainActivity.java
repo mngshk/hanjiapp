@@ -119,23 +119,18 @@ public class MainActivity extends AppCompatActivity {
         FirebaseUser currentUser = mAuth.getCurrentUser();
 
         if (currentUser != null) {
-            // Usuario logueado
             String email = currentUser.getEmail();
             boolean emailVerificado = currentUser.isEmailVerified();
 
-            // Mostrar botón logout
             btnLogout.setVisibility(Button.VISIBLE);
 
-            // Opcional: mostrar info del usuario
             if (emailVerificado) {
-                // Toast.makeText(this, "Bienvenido, " + email, Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(this, "Por favor, verifica tu email: " + email,
                         Toast.LENGTH_LONG).show();
             }
             btnEliminados.setVisibility(View.VISIBLE);
         } else {
-            // Usuario no logueado (modo offline)
             btnLogout.setVisibility(Button.GONE);
             btnEliminados.setVisibility(View.GONE);
         }
@@ -145,10 +140,9 @@ public class MainActivity extends AppCompatActivity {
         FirebaseAuth.getInstance().signOut();
         Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show();
 
-        // Volver al login
         Intent intent = new Intent(MainActivity.this, LoginActivity.class);
         startActivity(intent);
-        finish(); // Evitar volver a Main con back button
+        finish();
     }
 
     private void mostrarMensaje(String mensaje) {
@@ -165,17 +159,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void iniciarSincronizacion() {
         syncManager = new SyncManager(this);
-        /*if (syncManager == null) {
-            syncManager = new SyncManager(this);
-        }else{
-            syncManager.cargarEliminados();
-        }*/
+
         List<String> ls = syncManager.getCaracteresEliminados();
         for(String s : ls){
             Log.d("MA is1", "caractere elim:"+s);
         }
 
-        // Deshabilitar botones durante sync
         setBotonesHabilitados(false);
         progressBarSync.setVisibility(View.VISIBLE);
         btnSync.setText("Sincronizando...");
@@ -192,12 +181,12 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onSyncComplete(int descargados, int subidos, int conflictos) {
                 runOnUiThread(() -> {
-                    // Actualizar UI
+
                     setBotonesHabilitados(true);
                     progressBarSync.setVisibility(View.GONE);
                     btnSync.setText("☁️ Sincronizar");
 
-                    // Mostrar resumen
+
                     String mensaje = String.format(
                             "Sync completada:\n" +
                                     "✓ %d descargados\n" +
@@ -211,7 +200,6 @@ public class MainActivity extends AppCompatActivity {
 
                     Toast.makeText(MainActivity.this, mensaje, Toast.LENGTH_LONG).show();
 
-                    // Actualizar contador de revisiones
                     actualizarContadorRevisiones();
                 });
             }
@@ -219,12 +207,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onSyncError(String error) {
                 runOnUiThread(() -> {
-                    // Restaurar UI
                     setBotonesHabilitados(true);
                     progressBarSync.setVisibility(View.GONE);
                     btnSync.setText("☁️ Sincronizar");
 
-                    // Mostrar error
                     tvSyncStatus.setText("Error: " + error);
                     Toast.makeText(MainActivity.this, "Error sync: " + error, Toast.LENGTH_LONG).show();
                 });
@@ -250,21 +236,16 @@ public class MainActivity extends AppCompatActivity {
             String usuarioActualId = usuarioActual.getUid();
 
             if (ultimoUsuario != null && !ultimoUsuario.equals(usuarioActualId)) {
-                // ¡Cambio de usuario detectado!
                 Toast.makeText(this, "Cambiando de usuario...", Toast.LENGTH_SHORT).show();
 
-                // Limpiar datos del usuario anterior
                 limpiarDatosUsuarioAnterior();
 
-                // Guardar nuevo usuario
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putString("ultimo_usuario", usuarioActualId);
                 editor.apply();
 
-                // Sincronizar con nuevo usuario
                 new Handler().postDelayed(() -> iniciarSincronizacion(), 1000);
             } else if (ultimoUsuario == null) {
-                // Primera vez, guardar usuario
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putString("ultimo_usuario", usuarioActualId);
                 editor.apply();
@@ -276,12 +257,10 @@ public class MainActivity extends AppCompatActivity {
         CaracterDAO dao = new CaracterDAO(this);
         dao.open();
 
-        // Limpiar todos los caracteres locales
-        dao.limpiarTodosCaracteres(); // Necesitarás implementar este método
+        dao.limpiarTodosCaracteres();
 
         dao.close();
 
-        // Limpiar lista de eliminados
         if (syncManager != null) {
             syncManager.limpiarEliminados();
         }

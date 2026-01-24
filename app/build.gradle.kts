@@ -65,10 +65,8 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.caverock:androidsvg:1.4")
 
-    // Para cargar imágenes desde URL (opcional, para pruebas)
     implementation("com.github.bumptech.glide:glide:4.15.1")
     annotationProcessor("com.github.bumptech.glide:compiler:4.15.1")
 
-    // Para SVG con Glide (opcional)
     implementation("com.caverock:androidsvg:1.4")
 }

@@ -16,7 +16,6 @@ public class FirebaseSyncService {
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
 
-    // Colecciones de Firestore
     private static final String COLLECTION_CHARACTERS = "characters_metadata";
 
     public FirebaseSyncService() {
@@ -24,9 +23,7 @@ public class FirebaseSyncService {
         this.mAuth = FirebaseAuth.getInstance();
     }
 
-    /**
-     * Descarga un carácter de Firebase y lo guarda localmente
-     */
+
     public void downloadCharacterSync(String kanjiUtf, OnDownloadCompleteListener listener) {
         Log.d(TAG, "Intentando descargar: " + kanjiUtf);
 
@@ -41,14 +38,13 @@ public class FirebaseSyncService {
                             FirebaseCharacter fbCharacter = document.toObject(FirebaseCharacter.class);
 
                             if (fbCharacter != null) {
-                                // Convertir a modelo local y guardar
                                 Caracter localCaracter = convertToLocalCaracter(fbCharacter);
                                 listener.onDownloadComplete(localCaracter, null);
                             } else {
                                 listener.onDownloadComplete(null, "Error al parsear datos");
                             }
                         } else {
-                            Log.w(TAG, "Carácter NO encontrado en Firebase: " + kanjiUtf);
+                            Log.w(TAG, "Carácter no encontrado en Firebase: " + kanjiUtf);
                             listener.onDownloadComplete(null, "Carácter no disponible en la base de datos");
                         }
                     } else {
@@ -59,9 +55,7 @@ public class FirebaseSyncService {
                 });
     }
 
-    /**
-     * Verifica si un carácter existe en Firebase
-     */
+
     public void checkCharacterExists(String kanjiUtf, OnExistsCheckedListener listener) {
         db.collection(COLLECTION_CHARACTERS)
                 .document(kanjiUtf)
@@ -76,9 +70,7 @@ public class FirebaseSyncService {
                 });
     }
 
-    /**
-     * Convierte FirebaseCharacter a Caracter local
-     */
+
     private Caracter convertToLocalCaracter(FirebaseCharacter fbCharacter) {
         Caracter caracter = new Caracter();
 
@@ -90,14 +82,11 @@ public class FirebaseSyncService {
             caracter.setOnyomi(fbCharacter.getReadings().getOnyomi());
         }
 
-        // Guardar TODAS las imágenes para el slider
         if (fbCharacter.hasStrokes() && fbCharacter.getStrokeImages() != null) {
             caracter.setStrokeImages(new ArrayList<>(fbCharacter.getStrokeImages()));
-            // Para compatibilidad con código viejo, también guardar la última
             caracter.setApiSvg(fbCharacter.getLastStrokeImage());
         }
 
-        // Estado inicial para revisión
         caracter.setEstado(Caracter.ESTADO_POR_APRENDER);
         caracter.setRachaAciertos(0);
         caracter.setSiguienteRevision(System.currentTimeMillis());
@@ -108,7 +97,6 @@ public class FirebaseSyncService {
         return caracter;
     }
 
-    // --- Interfaces de callback ---
 
     public interface OnDownloadCompleteListener {
         void onDownloadComplete(Caracter caracter, String error);
@@ -118,7 +106,6 @@ public class FirebaseSyncService {
         void onExistsChecked(boolean exists);
     }
 
-    // En FirebaseSyncService.java, agregar:
     public Caracter downloadCharacterSync(String kanjiUtf) {
         try {
             DocumentSnapshot document = Tasks.await(
@@ -132,7 +119,7 @@ public class FirebaseSyncService {
                 return convertToLocalCaracter(fbCharacter);
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error sincrónico descargando " + kanjiUtf, e);
+            Log.e(TAG, "Error sync descargando " + kanjiUtf, e);
         }
         return null;
     }

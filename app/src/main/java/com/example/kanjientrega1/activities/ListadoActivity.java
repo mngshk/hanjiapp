@@ -91,27 +91,20 @@ public class ListadoActivity extends AppCompatActivity implements CaracterAdapte
 
     @Override
     public void onEliminarClick(int position, Caracter caracter) {
-        // Mostrar diálogo de confirmación
         new android.app.AlertDialog.Builder(this)
                 .setTitle("Eliminar carácter")
                 .setMessage("¿Estás seguro de que quieres eliminar el carácter \"" + caracter.getUtf() + "\"?")
                 .setPositiveButton("Eliminar", (dialog, which) -> {
-                    // 1. Agregar a lista de eliminados
                     SyncManager syncManager = new SyncManager(this);
                     syncManager.agregarAEliminados(caracter.getUtf());
 
-                    // 2. Eliminar de la base de datos
                     boolean eliminado = eliminarCaracterDeBD(caracter.getId());
 
                     if (eliminado) {
-                        // Eliminar de la lista y actualizar UI
                         adapter.eliminarItem(position);
                         actualizarContadores();
 
-                        // Mostrar mensaje de éxito
-                        //mostrarMensaje("Carácter \"" + caracter.getUtf() + "\" eliminado correctamente");
 
-                        // Mostrar opción para "deshacer" temporalmente
                         new android.app.AlertDialog.Builder(this)
                                 .setTitle("Carácter eliminado")
                                 .setMessage("El carácter se agregó a la lista de eliminados. " +
@@ -119,12 +112,10 @@ public class ListadoActivity extends AppCompatActivity implements CaracterAdapte
                                         "¿Quieres deshacer la eliminación?")
                                 .setPositiveButton("Deshacer", (d, w) -> {
                                     syncManager.removerDeEliminados(caracter.getUtf());
-                                    //mostrarMensaje("Carácter removido de lista de eliminados");
                                 })
                                 .setNegativeButton("OK", null)
                                 .show();
                     } else {
-                        //mostrarMensaje("Error al eliminar el carácter");
                         Toast toast = Toast.makeText(this, "Error eliminando caracter", Toast.LENGTH_SHORT);
                         toast.show();
                     }

@@ -7,20 +7,18 @@ import java.util.Map;
 
 public class UserCharacter {
     private String userId;
-    private String characterId; // UTF del kanji
+    private String characterId;
     private int estado;
     private int rachaAciertos;
     private long siguienteRevision;
     private long ultimaRevision;
-    private String deviceId; // Para debug/conflictos
-    private String customNotes; // Campo para notas personalizadas (máximo 255 chars)
+    private String deviceId;
+    private String customNotes;
     private Date createdAt;
     private Date updatedAt;
 
-    // Constructor vacío necesario para Firestore
     public UserCharacter() {}
 
-    // Constructor para nuevo usuario-carácter
     public UserCharacter(String userId, String characterId, Caracter caracterLocal, String deviceId) {
         this.userId = userId;
         this.characterId = characterId;
@@ -29,12 +27,11 @@ public class UserCharacter {
         this.siguienteRevision = caracterLocal.getSiguienteRevision();
         this.ultimaRevision = caracterLocal.getUltimaRevision();
         this.deviceId = deviceId;
-        this.customNotes = ""; // Inicialmente vacío
+        this.customNotes = ""; // Custom notes!!
         this.createdAt = new Date();
         this.updatedAt = new Date();
     }
 
-    // Convertir a Map para Firestore
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("userId", userId);
@@ -50,7 +47,6 @@ public class UserCharacter {
         return map;
     }
 
-    // Getters y Setters
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
 
@@ -84,12 +80,10 @@ public class UserCharacter {
     public Date getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Date updatedAt) { this.updatedAt = updatedAt; }
 
-    // Helper: ID compuesto para Firestore
     public String getFirestoreId() {
         return userId + "_" + characterId;
     }
 
-    // Helper: Verificar si es placeholder (sin datos SRS reales)
     public boolean isPlaceholder() {
         return ultimaRevision == 0 && siguienteRevision == 0;
     }

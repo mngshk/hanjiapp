@@ -7,7 +7,6 @@
     android:padding="24dp"
     android:background="@android:color/white">
 
-    <!-- Logo/Icono -->
     <ImageView
         android:layout_width="100dp"
         android:layout_height="100dp"
@@ -23,7 +22,6 @@
         android:layout_marginBottom="48dp"
         android:textColor="@android:color/black" />
 
-    <!-- Email -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -41,7 +39,6 @@
         android:background="@drawable/edittext_border"
         android:layout_marginBottom="16dp" />
 
-    <!-- Contraseña -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -59,7 +56,6 @@
         android:background="@drawable/edittext_border"
         android:layout_marginBottom="24dp" />
 
-    <!-- Botones -->
     <Button
         android:id="@+id/btnLogin"
         android:layout_width="match_parent"
@@ -79,7 +75,6 @@
         android:backgroundTint="@android:color/transparent"
         android:textColor="@android:color/holo_blue_dark" />
 
-    <!-- Estado/Error -->
     <TextView
         android:id="@+id/tvStatus"
         android:layout_width="match_parent"
@@ -90,7 +85,6 @@
         android:gravity="center"
         android:layout_marginTop="24dp" />
 
-    <!-- Versión offline -->
     <Button
         android:id="@+id/btnOffline"
         android:layout_width="wrap_content"

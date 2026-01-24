@@ -8,7 +8,7 @@ import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "kanji.db";
-    private static final int DATABASE_VERSION = 2; // Incrementa a 2
+    private static final int DATABASE_VERSION = 2; // actulizar db
 
 
     public static final String TABLE_CARACTERES = "caracteres";
@@ -36,7 +36,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     COLUMN_ONYOMI + " TEXT," +
                     COLUMN_API_SVG + " TEXT," +
                     COLUMN_LOCAL_SVG + " TEXT," +
-                    COLUMN_STROKE_IMAGES + " TEXT," + // NUEVO: Todas las imágenes como JSON
+                    COLUMN_STROKE_IMAGES + " TEXT," +
                     COLUMN_ESTADO + " INTEGER DEFAULT 0," +
                     COLUMN_SIGUIENTE_REVISION + " INTEGER," +
                     COLUMN_RACHA_ACIERTOS + " INTEGER DEFAULT 0," +
@@ -56,11 +56,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
-            // Versión 2: agregar columna stroke_images
             db.execSQL("ALTER TABLE " + TABLE_CARACTERES +
                     " ADD COLUMN " + COLUMN_STROKE_IMAGES + " TEXT");
         }
-        // Agrega más condiciones si necesitas más migraciones
     }
 
 

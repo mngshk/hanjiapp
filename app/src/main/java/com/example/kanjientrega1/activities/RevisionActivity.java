@@ -22,13 +22,11 @@ import com.bumptech.glide.Glide;
 
 public class RevisionActivity extends AppCompatActivity {
 
-    // Views
     private TextView tvNoRevisiones, tvSignificado, tvCaracter, tvLecturas, tvSignificadoSolucion;
     private ImageView ivStrokeOrder;
     private Button btnVerSolucion, btnAcierto, btnFallo, btnVolver;
     private LinearLayout containerFlashcard, frenteFlashcard, dorsoFlashcard;
 
-    // Data
     private CaracterDAO caracterDAO;
     private Caracter caracterActual;
 
@@ -207,10 +205,9 @@ public class RevisionActivity extends AppCompatActivity {
         webViewSvg.getSettings().setBuiltInZoomControls(false);
         webViewSvg.getSettings().setDisplayZoomControls(false);
         webViewSvg.setBackgroundColor(0x00000000); // Transparente
-        webViewSvg.setLayerType(WebView.LAYER_TYPE_SOFTWARE, null); // Para SVG
+        webViewSvg.setLayerType(WebView.LAYER_TYPE_SOFTWARE, null); // ->  SVG
     }
 
-    // NUEVO MÉTODO para cargar SVG en WebView
     private void cargarSvgEnWebView(String svgUrl) {
         if (svgUrl == null || svgUrl.isEmpty()) {
             webViewSvg.setVisibility(View.GONE);
@@ -220,7 +217,6 @@ public class RevisionActivity extends AppCompatActivity {
         webViewSvg.setVisibility(View.VISIBLE);
 
         if (svgUrl.equals("placeholder")) {
-            // Mostrar ícono de la app como placeholder
             webViewSvg.loadData(
                     "<html><body style='margin:0;padding:0;background:#f0f0f0;display:flex;align-items:center;justify-content:center;'>" +
                             "<div style='text-align:center;'><h3>" + caracterActual.getUtf() + "</h3>" +
@@ -231,7 +227,6 @@ public class RevisionActivity extends AppCompatActivity {
                     "UTF-8"
             );
         } else {
-            // Cargar SVG normal
             String html = String.format(
                     "<html><body style='margin:0;padding:0;'>" +
                             "<div style='width:100%%;height:100%%;display:flex;align-items:center;justify-content:center;'>" +
@@ -250,12 +245,10 @@ public class RevisionActivity extends AppCompatActivity {
         }
     }
 
-    // MÉTODO para configurar navegación de trazos
     private void configurarNavegacionTrazos(List<String> imagenes) {
         strokeImages = imagenes;
 
         if (imagenes == null || imagenes.isEmpty()) {
-            // No hay imágenes, ocultar controles
             containerControles.setVisibility(View.GONE);
             tvStrokeCounter.setVisibility(View.GONE);
             webViewSvg.setVisibility(View.GONE);
@@ -263,7 +256,6 @@ public class RevisionActivity extends AppCompatActivity {
         }
 
         if (imagenes.size() == 1) {
-            // Solo una imagen, mostrar sin controles
             containerControles.setVisibility(View.GONE);
             tvStrokeCounter.setVisibility(View.GONE);
             currentStrokeIndex = 0;
@@ -271,56 +263,47 @@ public class RevisionActivity extends AppCompatActivity {
             return;
         }
 
-        // Múltiples imágenes: mostrar controles
         containerControles.setVisibility(View.VISIBLE);
         tvStrokeCounter.setVisibility(View.VISIBLE);
 
-        // Empezar con el ÚLTIMO trazo (carácter completo)
         currentStrokeIndex = imagenes.size() - 1;
 
-        // Mostrar imagen inicial
         mostrarImagenActual();
     }
 
-    // MÉTODO para mostrar imagen actual
     private void mostrarImagenActual() {
         if (strokeImages == null || strokeImages.isEmpty()) return;
 
-        // Asegurar índice dentro de rango (navegación cíclica)
         if (currentStrokeIndex < 0) {
             currentStrokeIndex = strokeImages.size() - 1;
         } else if (currentStrokeIndex >= strokeImages.size()) {
             currentStrokeIndex = 0;
         }
 
-        // Cargar imagen
         String imageUrl = strokeImages.get(currentStrokeIndex);
         cargarSvgEnWebView(imageUrl);
 
-        // Actualizar contadores
         tvStrokeCounter.setText("Trazo " + (currentStrokeIndex + 1) + "/" + strokeImages.size());
         tvPosition.setText((currentStrokeIndex + 1) + "/" + strokeImages.size());
     }
 
-    // MÉTODO para trazo anterior (cíclico)
     private void mostrarTrazoAnterior() {
         if (strokeImages == null || strokeImages.isEmpty()) return;
 
         currentStrokeIndex--;
         if (currentStrokeIndex < 0) {
-            currentStrokeIndex = strokeImages.size() - 1; // Ir al último
+            currentStrokeIndex = strokeImages.size() - 1;
         }
 
         mostrarImagenActual();
     }
 
-    // MÉTODO para trazo siguiente (cíclico)
     private void mostrarTrazoSiguiente() {
         if (strokeImages == null || strokeImages.isEmpty()) return;
 
         currentStrokeIndex++;
         if (currentStrokeIndex >= strokeImages.size()) {
-            currentStrokeIndex = 0; // Ir al primero
+            currentStrokeIndex = 0;
         }
 
         mostrarImagenActual();
@@ -329,11 +312,9 @@ public class RevisionActivity extends AppCompatActivity {
     private void mostrarSolucion() {
         if (caracterActual == null) return;
 
-        // Ocultar frente, mostrar dorso
         frenteFlashcard.setVisibility(View.GONE);
         dorsoFlashcard.setVisibility(View.VISIBLE);
 
-        // Cargar datos básicos
         tvCaracter.setText(caracterActual.getUtf());
 
         String lecturas = "Onyomi: " +
@@ -342,19 +323,16 @@ public class RevisionActivity extends AppCompatActivity {
                 (caracterActual.getKunyomi() != null ? caracterActual.getKunyomi() : "N/A");
         tvLecturas.setText(lecturas);
 
-        // Configurar navegación de trazos si hay imágenes
         if (caracterActual.getStrokeImages() != null &&
                 !caracterActual.getStrokeImages().isEmpty()) {
 
             configurarNavegacionTrazos(caracterActual.getStrokeImages());
 
         } else if (caracterActual.getApiSvg() != null) {
-            // Fallback: imagen única vieja (sin controles)
             List<String> imagenUnica = new ArrayList<>();
             imagenUnica.add(caracterActual.getApiSvg());
             configurarNavegacionTrazos(imagenUnica);
         } else {
-            // No hay imagen, ocultar todo
             webViewSvg.setVisibility(View.GONE);
             containerControles.setVisibility(View.GONE);
             tvStrokeCounter.setVisibility(View.GONE);

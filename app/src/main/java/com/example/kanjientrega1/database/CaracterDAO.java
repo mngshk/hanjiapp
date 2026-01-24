@@ -297,7 +297,6 @@ public class CaracterDAO {
         return lista;
     }
 
-    // En CaracterDAO.java, agregar método:
     public void actualizarCaracterCompleto(int caracterId, boolean acierto, int nuevaRacha, long siguienteRevision) {
         ContentValues values = new ContentValues();
         values.put(DatabaseHelper.COLUMN_ESTADO, acierto ? Caracter.ESTADO_ACIERTO : Caracter.ESTADO_FALLO);

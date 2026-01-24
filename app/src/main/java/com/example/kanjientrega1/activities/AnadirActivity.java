@@ -78,7 +78,6 @@ public class AnadirActivity extends AppCompatActivity {
             return;
         }
 
-        // Extraer caracteres chinos/kanji del texto
         List<String> caracteresExtraidos = extraerCaracteresChinos(texto);
 
         if (caracteresExtraidos.isEmpty()) {
@@ -86,7 +85,6 @@ public class AnadirActivity extends AppCompatActivity {
             return;
         }
 
-        // Filtrar caracteres que ya existen en la BD
         List<String> caracteresNuevos = filtrarCaracteresNuevos(caracteresExtraidos);
 
         if (caracteresNuevos.isEmpty()) {
@@ -95,7 +93,6 @@ public class AnadirActivity extends AppCompatActivity {
             return;
         }
 
-        // Verificar qué caracteres existen en Firebase
         verificarCaracteresEnFirebase(caracteresNuevos);
     }
 
@@ -112,10 +109,10 @@ public class AnadirActivity extends AppCompatActivity {
     }
 
     private boolean esCaracterChino(char c) {
-        // Rangos Unicode para caracteres CJK
-        return (c >= '\u4E00' && c <= '\u9FFF') ||    // CJK Unified Ideographs
-                (c >= '\u3400' && c <= '\u4DBF') ||    // CJK Extension A
-                (c >= '\uF900' && c <= '\uFAFF');      // CJK Compatibility Ideographs
+        // Rangos Unicode para caracteres chinos
+        return (c >= '\u4E00' && c <= '\u9FFF') ||
+                (c >= '\u3400' && c <= '\u4DBF') ||
+                (c >= '\uF900' && c <= '\uFAFF');
     }
 
     private List<String> filtrarCaracteresNuevos(List<String> caracteresExtraidos) {
@@ -129,58 +126,6 @@ public class AnadirActivity extends AppCompatActivity {
 
         return caracteresNuevos;
     }
-
-    /*private void verificarCaracteresEnFirebase(List<String> caracteresNuevos) {
-        mostrarResultado("Verificando " + caracteresNuevos.size() +
-                " caracteres en la base de datos...");
-
-        List<String> caracteresDisponibles = new ArrayList<>();
-        List<String> caracteresNoDisponibles = new ArrayList<>();
-
-        AtomicInteger totalVerificados = new AtomicInteger(0);
-
-        for (String kanji : caracteresNuevos) {
-            firebaseSyncService.checkCharacterExists(kanji, exists -> {
-                totalVerificados.incrementAndGet(); // ++ thread-safe
-
-                if (exists) {
-                    caracteresDisponibles.add(kanji);
-                } else {
-                    caracteresNoDisponibles.add(kanji);
-                }
-
-                // Cuando todos están verificados
-                if (totalVerificados.get() == caracteresNuevos.size()) {
-                    runOnUiThread(() -> {
-                        if (caracteresDisponibles.isEmpty()) {
-                            mostrarResultado("Ninguno de los caracteres está disponible " +
-                                    "en nuestra base de datos.\n" +
-                                    "Caracteres no encontrados: " +
-                                    String.join(" ", caracteresNoDisponibles));
-                        } else {
-                            String mensaje = "Resultados:\n" +
-                                    "✓ Disponibles: " + caracteresDisponibles.size() +
-                                    " (" + String.join(" ", caracteresDisponibles) + ")\n";
-
-                            if (!caracteresNoDisponibles.isEmpty()) {
-                                mensaje += "✗ No disponibles: " + caracteresNoDisponibles.size() +
-                                        " (" + String.join(" ", caracteresNoDisponibles) + ")";
-                            }
-
-                            mostrarResultado(mensaje);
-
-                            // Descargar caracteres disponibles
-                            if (!caracteresDisponibles.isEmpty()) {
-                                new DescargarCaracteresTask().execute(
-                                        caracteresDisponibles.toArray(new String[0])
-                                );
-                            }
-                        }
-                    });
-                }
-            });
-        }
-    }*/
 
     private void mostrarResultado(String mensaje) {
         tvResultado.setText(mensaje);
@@ -206,7 +151,6 @@ public class AnadirActivity extends AppCompatActivity {
 
                 firebaseSyncService.downloadCharacterSync(kanji, (caracter, error) -> {
                     if (caracter != null) {
-                        // Guardar en base de datos local
                         long resultado = caracterDAO.insertarCaracter(caracter);
                         if (resultado != -1) {
                             exitosos++;
@@ -223,7 +167,6 @@ public class AnadirActivity extends AppCompatActivity {
                     }
                 });
 
-                // Pequeña pausa entre descargas
                 try {
                     Thread.sleep(500);
                 } catch (InterruptedException e) {
@@ -260,7 +203,6 @@ public class AnadirActivity extends AppCompatActivity {
             if (exitosos > 0) {
                 resultado.append("\n¡Caracteres añadidos exitosamente!");
                 resultado.append("Ve a la pantalla principal para sincronizar los cambios.");
-                // Limpiar el campo de texto después de éxito
                 etTextoEntrada.setText("");
             }
 
@@ -294,7 +236,6 @@ public class AnadirActivity extends AppCompatActivity {
                     caracteresNoDisponibles.add(kanji);
                 }
 
-                // Cuando todos están verificados
                 if (totalVerificados.get() == caracteresNuevos.size()) {
                     runOnUiThread(() -> {
                         StringBuilder mensaje = new StringBuilder();
@@ -303,7 +244,6 @@ public class AnadirActivity extends AppCompatActivity {
                             mensaje.append("✓ Disponibles: ").append(caracteresDisponibles.size())
                                     .append(" (").append(String.join(" ", caracteresDisponibles)).append(")\n");
 
-                            // Descargar caracteres disponibles
                             new DescargarCaracteresTask().execute(
                                     caracteresDisponibles.toArray(new String[0])
                             );
@@ -314,7 +254,6 @@ public class AnadirActivity extends AppCompatActivity {
                                     .append(" (").append(String.join(" ", caracteresNoDisponibles)).append(")\n")
                                     .append("Creando placeholders locales...");
 
-                            // Crear placeholders para los que no están en Firebase
                             new CrearPlaceholdersTask().execute(
                                     caracteresNoDisponibles.toArray(new String[0])
                             );
@@ -327,7 +266,6 @@ public class AnadirActivity extends AppCompatActivity {
         }
     }
 
-    // NUEVA TASK PARA CREAR PLACEHOLDERS
     private class CrearPlaceholdersTask extends AsyncTask<String, Void, String> {
         private int creados = 0;
         private int errores = 0;
@@ -342,15 +280,12 @@ public class AnadirActivity extends AppCompatActivity {
         protected String doInBackground(String... kanjis) {
             for (String kanji : kanjis) {
                 try {
-                    // 1. Crear placeholder local
                     Caracter placeholder = crearCaracterPlaceholder(kanji);
 
-                    // 2. Guardar en base de datos local
                     long resultado = caracterDAO.insertarCaracter(placeholder);
                     if (resultado != -1) {
                         creados++;
 
-                        // 3. Intentar crear placeholder en Firebase (opcional, en background)
                         crearPlaceholderEnFirebase(kanji);
                     } else {
                         errores++;
@@ -380,18 +315,17 @@ public class AnadirActivity extends AppCompatActivity {
             resultado.append("Ve a la pantalla principal para sincronizar.");
 
             mostrarResultado(resultado.toString());
-            etTextoEntrada.setText(""); // Limpiar campo
+            etTextoEntrada.setText("");
         }
     }
 
-    // MÉTODO para crear carácter placeholder
     private Caracter crearCaracterPlaceholder(String utf) {
         Caracter placeholder = new Caracter();
         placeholder.setUtf(utf);
         placeholder.setSignificado("(Significado no disponible)");
         placeholder.setKunyomi("");
         placeholder.setOnyomi("");
-        placeholder.setApiSvg("placeholder"); // Marcador para usar ícono de app
+        placeholder.setApiSvg("placeholder");
         placeholder.setLocalSvg("firebase_placeholder");
         placeholder.setEstado(Caracter.ESTADO_POR_APRENDER);
         placeholder.setRachaAciertos(0);
@@ -401,9 +335,8 @@ public class AnadirActivity extends AppCompatActivity {
         return placeholder;
     }
 
-    // MÉTODO opcional para crear placeholder en Firebase
+
     private void crearPlaceholderEnFirebase(String kanjiUtf) {
-        // Esto podría hacerse en background, no es crítico
         new Thread(() -> {
             try {
                 FirebaseFirestore db = FirebaseFirestore.getInstance();

@@ -14,9 +14,6 @@ import java.util.List;
 
 public class EliminadosAdapter extends RecyclerView.Adapter<EliminadosAdapter.EliminadoViewHolder> {
 
-    /*private List<String> caracteresEliminados;
-    private OnRestaurarClickListener restaurarClickListener;*/
-
     private List<String> caracteresEliminados;
     private OnRestaurarClickListener restaurarClickListener;
 
@@ -24,13 +21,9 @@ public class EliminadosAdapter extends RecyclerView.Adapter<EliminadosAdapter.El
         void onRestaurarClick(int position, String caracter);
     }
 
-    /*public EliminadosAdapter(List<String> caracteresEliminados, OnRestaurarClickListener listener) {
-        this.caracteresEliminados = caracteresEliminados;
-        this.restaurarClickListener = listener;
-    }*/
 
     public EliminadosAdapter(List<String> caracteresEliminados, OnRestaurarClickListener listener) {
-        this.caracteresEliminados = new ArrayList<>(caracteresEliminados); // Copia defensiva
+        this.caracteresEliminados = new ArrayList<>(caracteresEliminados);
         this.restaurarClickListener = listener;
     }
 
@@ -42,19 +35,6 @@ public class EliminadosAdapter extends RecyclerView.Adapter<EliminadosAdapter.El
         return new EliminadoViewHolder(view);
     }
 
-    /*
-    @Override
-    public void onBindViewHolder(@NonNull EliminadoViewHolder holder, int position) {
-        String caracter = caracteresEliminados.get(position);
-        holder.bind(caracter);
-
-        holder.btnRestaurar.setOnClickListener(v -> {
-            if (restaurarClickListener != null) {
-                restaurarClickListener.onRestaurarClick(position, caracter);
-            }
-        });
-    }*/
-
 
 
     @Override
@@ -64,7 +44,6 @@ public class EliminadosAdapter extends RecyclerView.Adapter<EliminadosAdapter.El
 
         holder.btnRestaurar.setOnClickListener(v -> {
             if (restaurarClickListener != null) {
-                // Usar getAdapterPosition() para obtener la posición actual
                 int currentPosition = holder.getAdapterPosition();
                 if (currentPosition != RecyclerView.NO_POSITION) {
                     restaurarClickListener.onRestaurarClick(currentPosition, caracter);
@@ -103,8 +82,7 @@ public class EliminadosAdapter extends RecyclerView.Adapter<EliminadosAdapter.El
 
         public void bind(String caracter) {
             tvCaracterEliminado.setText(caracter);
-            // Podrías agregar más información aquí si la guardas
-            tvInfo.setText("Eliminado de la lista de estudio");
+            tvInfo.setText("Eliminado del almacenamiento");
         }
     }
 }

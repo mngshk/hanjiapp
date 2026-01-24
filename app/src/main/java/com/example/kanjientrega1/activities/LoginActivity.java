@@ -32,13 +32,12 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Inicializar Firebase Auth
+        // de com.google Firebase Auth
         mAuth = FirebaseAuth.getInstance();
 
         inicializarVistas();
         configurarEventos();
 
-        // Verificar si ya hay usuario logueado
         verificarUsuarioActual();
     }
 
@@ -60,12 +59,10 @@ public class LoginActivity extends AppCompatActivity {
     private void verificarUsuarioActual() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null && currentUser.isEmailVerified()) {
-            // Usuario ya logueado y verificado
             irAMainActivity();
         } else if (currentUser != null) {
-            // Usuario logueado pero email no verificado
             mostrarMensaje("Por favor, verifica tu email antes de continuar");
-            mAuth.signOut(); // Forzar logout para verificación
+            mAuth.signOut();
         }
     }
 
@@ -122,7 +119,6 @@ public class LoginActivity extends AppCompatActivity {
                     btnRegister.setEnabled(true);
 
                     if (task.isSuccessful()) {
-                        // Enviar email de verificación
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
                             user.sendEmailVerification()
@@ -145,7 +141,6 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void continuarSinCuenta() {
-        // Modo offline - usar solo SQLite local
         Toast.makeText(this, "Modo offline activado", Toast.LENGTH_SHORT).show();
         irAMainActivity();
     }
@@ -172,7 +167,7 @@ public class LoginActivity extends AppCompatActivity {
     private void irAMainActivity() {
         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
         startActivity(intent);
-        finish(); // Evitar volver al login con back button
+        finish();
     }
 
     private void mostrarMensaje(String mensaje) {

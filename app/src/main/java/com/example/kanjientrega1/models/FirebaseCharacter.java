@@ -9,10 +9,8 @@ public class FirebaseCharacter {
     private Strokes strokes;
     private Metadata metadata;
 
-    // Constructor vacío necesario para Firebase
     public FirebaseCharacter() {}
 
-    // --- Inner Classes ---
 
     public static class Meaning {
         private String english;
@@ -82,8 +80,6 @@ public class FirebaseCharacter {
         public void setVersion(String version) { this.version = version; }
     }
 
-    // --- Getters y Setters ---
-
     public String getUtf() { return utf; }
     public void setUtf(String utf) { this.utf = utf; }
 
@@ -98,8 +94,6 @@ public class FirebaseCharacter {
 
     public Metadata getMetadata() { return metadata; }
     public void setMetadata(Metadata metadata) { this.metadata = metadata; }
-
-    // --- Helper Methods ---
 
     public String getDisplayMeaning() {
         if (meaning != null && meaning.getSpanish() != null && !meaning.getSpanish().isEmpty()) {
@@ -119,7 +113,6 @@ public class FirebaseCharacter {
         return strokes != null ? strokes.getImages() : null;
     }
 
-    // En FirebaseCharacter.java, agrega:
     public String getLastStrokeImage() {
         if (hasStrokes() && getStrokeImages() != null && !getStrokeImages().isEmpty()) {
             return getStrokeImages().get(getStrokeImages().size() - 1);

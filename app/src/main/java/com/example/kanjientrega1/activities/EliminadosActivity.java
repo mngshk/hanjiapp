@@ -25,7 +25,7 @@ public class EliminadosActivity extends AppCompatActivity
     private SyncManager syncManager;
     private List<String> caracteresEliminados;
 
-    /*@Override
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_eliminados);
@@ -35,19 +35,6 @@ public class EliminadosActivity extends AppCompatActivity
         cargarListaEliminados();
         configurarEventos();
         configurarRecyclerView();
-        actualizarUI();
-    }*/
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_eliminados);
-
-        inicializarVistas();
-        inicializarSyncManager();
-        cargarListaEliminados(); // Este debe ir ANTES de configurar el RecyclerView
-        configurarEventos();
-        configurarRecyclerView(); // Este DESPUÉS de cargar la lista
         actualizarUI();
     }
 
@@ -62,16 +49,6 @@ public class EliminadosActivity extends AppCompatActivity
     private void inicializarSyncManager() {
         syncManager = new SyncManager(this);
     }
-
-   /* private void cargarListaEliminados() {
-        // Por ahora, cargamos una lista vacía
-        // En realidad, SyncManager debería tener un método para obtener la lista
-        syncManager.cargarEliminados();
-        caracteresEliminados = syncManager.getCaracteresEliminados();
-
-        // Simulamos algunos caracteres eliminados para prueba
-        // En producción, esto vendría de SyncManager
-    }*/
 
     private void cargarListaEliminados() {
         if (syncManager != null) {
@@ -107,47 +84,19 @@ public class EliminadosActivity extends AppCompatActivity
         }
     }
 
-    /*
-    @Override
-    public void onRestaurarClick(int position, String caracter) {
-        // Restaurar carácter individual
-
-
-        // Remover de la lista local
-        caracteresEliminados.remove(position);
-        adapter.eliminarItem(position);
-
-        if (syncManager != null) {
-            syncManager.removerDeEliminados(caracter);
-            syncManager.cargarEliminados();
-            cargarListaEliminados();
-        }
-
-        // Actualizar UI
-        actualizarUI();
-
-        // Mostrar mensaje
-        android.widget.Toast.makeText(this,
-                "Carácter " + caracter + " restaurado",
-                android.widget.Toast.LENGTH_SHORT).show();
-    }*/
-
 
     @Override
     public void onRestaurarClick(int position, String caracter) {
         Log.d("EliminadosActivity", "Restaurando carácter: " + caracter + " en posición: " + position);
 
         try{
-        // IMPORTANTE: Guardar el carácter antes de modificar la lista
         String caracterAEliminar = caracter;
 
-        // Remover de la lista local
         caracteresEliminados.remove(position);
         adapter.eliminarItem(position);
 
         syncManager = new SyncManager(this);
 
-        // Remover de SharedPreferences
         if (syncManager != null) {
             syncManager.removerDeEliminados(caracterAEliminar);
             syncManager.cargarEliminados();
@@ -157,10 +106,8 @@ public class EliminadosActivity extends AppCompatActivity
             syncManager.cargarEliminados();
         }
 
-        // Actualizar UI
         actualizarUI();
 
-        // Mostrar mensaje
         android.widget.Toast.makeText(this,
                 "Carácter " + caracterAEliminar + " restaurado",
                 android.widget.Toast.LENGTH_SHORT).show();
@@ -170,50 +117,21 @@ public class EliminadosActivity extends AppCompatActivity
         }
     }
 
-    /*
-    private void restaurarTodo() {
-        if (syncManager != null && !caracteresEliminados.isEmpty()) {
-            // Restaurar todos los caracteres
-            for (String caracter : new ArrayList<>(caracteresEliminados)) {
-                syncManager.removerDeEliminados(caracter);
-            }
-
-            // Limpiar lista
-            caracteresEliminados.clear();
-            adapter.actualizarLista(caracteresEliminados);
-
-            // Actualizar UI
-            actualizarUI();
-
-            // Mostrar mensaje
-            android.widget.Toast.makeText(this,
-                    "Todos los caracteres restaurados",
-                    android.widget.Toast.LENGTH_SHORT).show();
-        }
-    }
-
-     */
-
 
 
     private void restaurarTodo() {
         if (syncManager != null && !caracteresEliminados.isEmpty()) {
-            // Crear copia de la lista actual
             List<String> copiaCaracteres = new ArrayList<>(caracteresEliminados);
 
-            // Restaurar todos los caracteres
             for (String caracter : copiaCaracteres) {
                 syncManager.removerDeEliminados(caracter);
             }
 
-            // Limpiar lista
             caracteresEliminados.clear();
             adapter.actualizarLista(caracteresEliminados);
 
-            // Actualizar UI
             actualizarUI();
 
-            // Mostrar mensaje
             android.widget.Toast.makeText(this,
                     "Todos los caracteres restaurados",
                     android.widget.Toast.LENGTH_SHORT).show();
@@ -222,13 +140,11 @@ public class EliminadosActivity extends AppCompatActivity
 
     private void limpiarTodo() {
         if (!caracteresEliminados.isEmpty()) {
-            // Mostrar diálogo de confirmación
             new android.app.AlertDialog.Builder(this)
                     .setTitle("Limpiar lista")
                     .setMessage("¿Estás seguro de que quieres eliminar permanentemente " +
                             caracteresEliminados.size() + " caracteres de la lista?")
                     .setPositiveButton("Sí, limpiar", (dialog, which) -> {
-                        // Limpiar lista (en SyncManager también si es persistente)
                         caracteresEliminados.clear();
                         adapter.actualizarLista(caracteresEliminados);
                         actualizarUI();
