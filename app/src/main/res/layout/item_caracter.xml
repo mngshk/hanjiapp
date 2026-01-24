@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:layout_marginBottom="4dp"
+    android:background="@color/background"
+    android:elevation="2dp">
+
+    <TextView
+        android:id="@+id/tvCaracter"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/secondary"
+        android:text="漢"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvSignificado"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:textColor="@color/secondary"
+        android:text="Significado"
+        android:textSize="14sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:focusable="false"
+        android:focusableInTouchMode="false" />
+
+    <TextView
+        android:id="@+id/tvEstado"
+        android:layout_width="70dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Estado"
+        android:textColor="@color/black"
+        android:textSize="12sp"
+        android:gravity="center"
+        android:padding="4dp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnEliminar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="✕"
+        android:textColor="@android:color/white"
+        android:paddingStart="12dp"
+        android:backgroundTint="@color/primary"
+        android:paddingEnd="12dp"
+        android:layout_marginStart="8dp" />
+
+</LinearLayout>

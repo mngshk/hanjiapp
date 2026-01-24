@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@color/background"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/tvNoRevisiones"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="¡No hay revisiones pendientes!"
+        android:textColor="@color/secondary"
+        android:textSize="20sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/containerFlashcard"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@color/background"
+        android:elevation="4dp"
+        android:padding="24dp">
+
+        <LinearLayout
+            android:id="@+id/frenteFlashcard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/background"
+            android:gravity="center">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Significado:"
+                android:textSize="16sp"
+                android:textColor="@color/secondary"
+                android:layout_marginBottom="16dp" />
+
+            <TextView
+                android:id="@+id/tvSignificado"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sol, día"
+                android:textSize="24sp"
+                android:textColor="@color/secondary"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnVerSolucion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ver Solución"
+                android:backgroundTint="@color/primary"
+                android:layout_marginTop="32dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/dorsoFlashcard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@color/background"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvCaracter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="日"
+                android:textSize="64sp"
+                android:textStyle="bold"
+                android:textColor="@color/secondary"
+                android:layout_marginBottom="16dp" />
+
+            <TextView
+                android:id="@+id/tvSignificadoSolucion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sol, día"
+                android:textSize="24sp"
+                android:textColor="@color/secondary"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLecturas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Onyomi: ニチ, ジツ\nKunyomi: ひ, か"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:textColor="@color/secondary"
+                android:layout_marginBottom="24dp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/background"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tvStrokeCounter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Trazo 4/4"
+                    android:textSize="14sp"
+                    android:textColor="@color/secondary"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone" />
+
+                <android.webkit.WebView
+                    android:id="@+id/webViewSvg"
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:background="@color/background"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/containerControles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:background="@color/background"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/btnPrevStroke"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:text="◀"
+                        android:backgroundTint="@color/primary"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvPosition"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4/4"
+                        android:textColor="@color/secondary"
+                        android:textSize="16sp"
+                        android:padding="12dp" />
+
+                    <Button
+                        android:id="@+id/btnNextStroke"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:backgroundTint="@color/primary"
+                        android:text="▶"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@color/background"
+                android:layout_marginTop="32dp">
+
+                <Button
+                    android:id="@+id/btnFallo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Fallé"
+                    android:backgroundTint="@color/primary"
+                    android:textColor="@android:color/white"
+                    android:layout_marginEnd="8dp" />
+
+                <Button
+                    android:id="@+id/btnAcierto"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Acerté"
+                    android:textColor="@android:color/white"
+                    android:backgroundTint="@color/primary"
+                    android:layout_marginStart="8dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnVolver"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Volver al Menú"
+            android:backgroundTint="@color/primary"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+
+
+</LinearLayout>

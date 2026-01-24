@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1073681883114",
+    "project_id": "kanjientrega13",
+    "storage_bucket": "kanjientrega13.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1073681883114:android:7c01d61edf86f3edd61c93",
+        "android_client_info": {
+          "package_name": "com.example.kanjientrega1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOIr0KiCAImdKs7FRiZcHQjRLhWYKIzec"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

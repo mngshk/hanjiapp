@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Caracteres Eliminados"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/secondary"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Estos caracteres no se descargarán durante la sincronización. Restáuralos para poder descargarlos en la próxima sincronización"
+        android:textSize="14sp"
+        android:layout_marginBottom="16dp"
+        android:padding="12dp"
+        android:textColor="@color/secondary"
+        android:background="@color/primary" />
+
+    <TextView
+        android:id="@+id/tvListaVacia"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="No hay caracteres eliminados"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:padding="24dp"
+        android:textColor="@color/secondary"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewEliminados"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/background"
+        android:layout_marginTop="16dp">
+
+        <Button
+            android:id="@+id/btnRestaurarTodo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Restaurar Todo"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@color/primary" />
+
+        <Button
+            android:id="@+id/btnLimpiarTodo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Limpiar Todo"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/primary"
+            />
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnVolver"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Volver al Menú"
+        android:layout_gravity="center"
+        android:backgroundTint="@color/primary"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>
